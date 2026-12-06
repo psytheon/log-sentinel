@@ -74,6 +74,19 @@ MCP/
 
 ---
 
+## 🧠 Tasarım Kararları: AI ile Çalışma Çerçevesi (4D)
+
+Sistem, Anthropic'in **AI Fluency** çerçevesindeki dört yetkinliğe (4D) göre tasarlandı: LLM her şeyi yapan bir kara kutu değil, sınırları belirlenmiş bir ekip üyesi olarak konumlandırıldı.
+
+| Yetkinlik | Anlamı | Bu projede nasıl uygulandı |
+|-----------|--------|----------------------------|
+| **Delegation** (Görev paylaşımı) | Hangi işin AI'a, hangisinin koda bırakılacağına karar vermek | Kesin ve hızlı tespit (SQLi/LFI/XSS imzaları, brute-force ve yoğunluk eşikleri) deterministik `detector.py` katmanına verildi. LLM'e yalnızca bulguları **yorumlama ve aksiyon seçme** işi bırakıldı. |
+| **Description** (Net tarif) | AI'a ne istendiğini açık ve yapılandırılmış biçimde anlatmak | AI Agent'ın sistem promptu adım adım bir **çalışma protokolü** tanımlar: önce `loglari_kurallarla_analiz_et` çağrılır, her bulgu `YUKSEK / ORTA / DUSUK` önem derecesiyle gelir ve her derecenin aksiyonu önceden yazılıdır. MCP araçlarının görevleri tek ve net tutuldu. |
+| **Discernment** (Eleştirel değerlendirme) | AI çıktısını ve karar sürecini sorgulamak | LLM **tek başına karar verici değildir**: deterministik katmanın raporunu doğrulayarak hareket eder, yalnızca belirsiz durumlarda logları kendisi yorumlar. Bu; halüsinasyon, maliyet ve non-determinizm riskini azaltır. |
+| **Diligence** (Sorumlu kullanım) | Güvenli, denetlenebilir ve insan kontrolünde kullanım | Otomatik engelleme yalnızca `YUKSEK` önem derecesinde yapılır, `ORTA` sadece izlenir. Telegram üzerinden konuşurken engellemeden önce **yönetici onayı** istenir. IP girdileri doğrulanır (enjeksiyon savunması), Docker komutları shell'siz çalıştırılır ve engellemeler audit log'a işlenir. |
+
+---
+
 ## 🚀 Kurulum ve Çalıştırma
 
 ### 1. Bağımlılıklar
